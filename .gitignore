@@ -41,3 +41,7 @@ app-example
 # generated native folders
 /ios
 /android
+
+# Firebase Private Key (Modul 12)
+*.json
+!google-services.json   

@@ -3,8 +3,24 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Location from 'expo-location';
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
+
+// --- TAMBAHAN MODUL 12 ---
+import Constants from 'expo-constants';
+import * as Notifications from 'expo-notifications';
+
+// Konfigurasi agar notifikasi muncul saat aplikasi terbuka
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+    shouldShowBanner: true, // Tambahkan ini sesuai error
+    shouldShowList: true,   // Tambahkan ini sesuai error
+  }),
+});
+// -------------------------
 
 export default function App() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -12,14 +28,22 @@ export default function App() {
   const [image, setImage] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const cameraRef = useRef<any>(null);
+  
+  // State untuk menyimpan token (Opsional untuk tugas, tapi ada di tutorial)
+  const [expoPushToken, setExpoPushToken] = useState('');
 
   useEffect(() => {
     (async () => {
+      // Izin Lokasi
       let { status } = await Location.requestForegroundPermissionsAsync(); 
-      
       if (status !== 'granted') {
         Alert.alert('Permission denied', 'Allow location to use this app');
       }
+
+      // --- TAMBAHAN MODUL 12: Registrasi Token ---
+      const token = await registerForPushNotificationsAsync();
+      if (token) setExpoPushToken(token);
+      // --------------------------------------------
     })();
   }, []);
 
@@ -77,8 +101,27 @@ export default function App() {
       ]);
 
       if (dbError) throw dbError;
-      Alert.alert("Foto & Lokasi tersimpan di Supabase");
+
+      // --- TUGAS MODUL 12: Notifikasi Berhasil ---
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Data Berhasil Masuk! ✅",
+          body: `Lat: ${loc.coords.latitude}, Long: ${loc.coords.longitude}`,
+        },
+        trigger: null,
+      });
+      // --------------------------------------------
+
     } catch (error: any) {
+      // --- TUGAS MODUL 12: Notifikasi Gagal ---
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Data Gagal Masuk! ❌",
+          body: `Terjadi kesalahan saat upload data.`,
+        },
+        trigger: null,
+      });
+      // -----------------------------------------
       Alert.alert("Upload Gagal", error.message);
     }
   };
@@ -96,6 +139,32 @@ export default function App() {
       {image && <Image source={{ uri: image }} style={styles.preview} />}
     </View>
   );
+}
+
+// --- FUNGSI HELPER TUTORIAL (Langkah 6 & 11) ---
+async function registerForPushNotificationsAsync() {
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('default', {
+      name: 'default',
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: '#FF231F7C',
+    });
+  }
+
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+  let finalStatus = existingStatus;
+  if (existingStatus !== 'granted') {
+    const { status } = await Notifications.requestPermissionsAsync();
+    finalStatus = status;
+  }
+  if (finalStatus !== 'granted') return;
+
+  const projectId = Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
+  if (!projectId) return;
+
+  const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  return token;
 }
 
 const styles = StyleSheet.create({

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "84929125425",
+    "project_id": "if670-Week12",
+    "storage_bucket": "if670-Week12.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:84929125425:android:eceab58008b5c867bcc910",
+        "android_client_info": {
+          "package_name": "com.if670.Week12notifications"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFMv_HVHfdoR-DKjsjvznyoxf5ltISNg4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
