@@ -16,7 +16,7 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "googleServicesFile": "./google-services.json",
-      "package": "com.if670.week12notifications"
+      "package": "com.if670.Week12notifications"
     },
     "plugins": [
       "expo-router",
